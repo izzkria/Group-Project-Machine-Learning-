@@ -14,8 +14,8 @@ NUR IZZATI BINTI ZAKARIA (SD23007)
 ALIA AYUNNI BINTI MOHD SHUKRI (SD23054)
 
 Run this script locally. Place all 7 CSV files in the same folder:
-  weather.csv, price_2020.csv, price_2021.csv, price_2022.csv,
-  production_index.csv, export_number.csv, exchange_rates.csv
+  weather.csv, price2020.csv, price2021.csv, price2022.csv,
+  ipi.csv, export.csv, exchange.csv
 """
 
 # ─────────────────────────────────────────────
@@ -30,7 +30,7 @@ import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
-from sklearn.feature_selection import f_classif
+from sklearn.feature_selection import f_regression
 
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
@@ -44,26 +44,29 @@ from xgboost import XGBRegressor
 # ─────────────────────────────────────────────
 # LOAD DATA  (no Colab file upload needed)
 # ─────────────────────────────────────────────
-weather_df   = pd.read_csv('weather.csv')
-weather_df['Date'] = pd.to_datetime(weather_df['Date'])
+from pathlib import Path
+BASE_DIR = Path(__file__).resolve().parent
 
-price2020_df = pd.read_csv('price_2020.csv')
-price2020_df['Date'] = pd.to_datetime(price2020_df['Date'])
+weather_df   = pd.read_csv(BASE_DIR / 'weather.csv')
+weather_df['Date'] = pd.to_datetime(weather_df['Date'], dayfirst=True, errors='coerce')
 
-price2021_df = pd.read_csv('price_2021.csv')
-price2021_df['Date'] = pd.to_datetime(price2021_df['Date'])
+price2020_df = pd.read_csv(BASE_DIR / 'price2020.csv')
+price2020_df['Date'] = pd.to_datetime(price2020_df['Date'], dayfirst=True, errors='coerce')
 
-price2022_df = pd.read_csv('price_2022.csv')
-price2022_df['Date'] = pd.to_datetime(price2022_df['Date'])
+price2021_df = pd.read_csv(BASE_DIR / 'price2021.csv')
+price2021_df['Date'] = pd.to_datetime(price2021_df['Date'], dayfirst=True, errors='coerce')
 
-ipi_df       = pd.read_csv('production_index.csv')
-ipi_df['Date'] = pd.to_datetime(ipi_df['Date'])
+price2022_df = pd.read_csv(BASE_DIR / 'price2022.csv')
+price2022_df['Date'] = pd.to_datetime(price2022_df['Date'], dayfirst=True, errors='coerce')
 
-export_df    = pd.read_csv('export_number.csv')
-export_df['Date'] = pd.to_datetime(export_df['Date'])
+ipi_df       = pd.read_csv(BASE_DIR / 'ipi.csv')
+ipi_df['Date'] = pd.to_datetime(ipi_df['Date'], dayfirst=True, errors='coerce')
 
-exchange_df  = pd.read_csv('exchange_rates.csv')
-exchange_df['Date'] = pd.to_datetime(exchange_df['Date'], format='%d-%m-%y')
+export_df    = pd.read_csv(BASE_DIR / 'export.csv')
+export_df['Date'] = pd.to_datetime(export_df['Date'], dayfirst=True, errors='coerce')
+
+exchange_df  = pd.read_csv(BASE_DIR / 'exchange.csv')
+exchange_df['Date'] = pd.to_datetime(exchange_df['Date'], dayfirst=True, errors='coerce')
 
 # ─────────────────────────────────────────────
 # DATA INTEGRATION
@@ -312,10 +315,10 @@ y = df['Price']
 corr_with_target = X.corrwith(y)
 print("\nCorrelation with Price:\n", corr_with_target)
 
-# ANOVA F-test feature selection
+# Regression F-test feature selection (appropriate for continuous Price target)
 anova_results = []
 for feature in X.columns:
-    F, p = f_classif(X[[feature]], y)
+    F, p = f_regression(X[[feature]], y)
     anova_results.append({'Feature': feature, 'F-value': F[0], 'p-value': p[0]})
 anova_results = pd.DataFrame(anova_results).sort_values(by='p-value')
 print("\nANOVA Results:\n", anova_results)
